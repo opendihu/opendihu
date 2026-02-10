@@ -293,6 +293,7 @@ void MapDofs<FunctionSpaceType, NestedSolverType>::parseMappingFromSettings(
       // parse input and output dof nos
       currentMappingSpecification.getOptionVector<dof_no_t>(
           "inputDofs", newDofsMapping.inputDofs);
+      LOG(INFO) << "inputDofs: " << newDofsMapping.inputDofs;
       PyObject *outputDofsObject =
           currentMappingSpecification.getOptionPyObject("outputDofs");
       newDofsMapping.outputDofs = PythonUtility::convertFromPython<
@@ -302,6 +303,8 @@ void MapDofs<FunctionSpaceType, NestedSolverType>::parseMappingFromSettings(
       // connector slots
       int nOutputDofSlots = newDofsMapping.outputDofs.size();
       int nConnectorSlotNos = newDofsMapping.connectorSlotNosTo.size();
+      LOG(INFO)<< "nOutputDofSlots: " << nOutputDofSlots
+                << ", nConnectorSlotNos: " << nConnectorSlotNos;
       if (nOutputDofSlots != nConnectorSlotNos) {
         LOG(FATAL) << currentMappingSpecification
                    << "[\"toConnectorSlots\"] specifies " << nConnectorSlotNos

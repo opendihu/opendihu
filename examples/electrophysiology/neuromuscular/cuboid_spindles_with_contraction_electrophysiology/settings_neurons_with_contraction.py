@@ -241,7 +241,7 @@ config = {
     "durationLogKey":         "duration_total",
     "timeStepOutputInterval": 100,
     "connectedSlotsTerm1To2": {},          # connect motoneuron input
-    "connectedSlotsTerm2To1": {8:1},    # connect input for muscle spindles and golgi tendon organs
+    "connectedSlotsTerm2To1": {15:1},    # connect input for muscle spindles and golgi tendon organs
 
     # muscle spindles, golgi tendon organs and interneurons
     "Term1": {
@@ -316,10 +316,10 @@ config = {
         "nAdditionalFieldVariables":  1,                              # number of additional field variables that are defined by this object. They have 1 component, use the templated function space and mesh given by meshName.
         "additionalSlotNames":        [],
         "meshName":                   "muscleSpindleMesh",            # the mesh on which the additional field variables will be defined
-        "beforeComputation": [                                        # transfer/mapping of dofs that will be performed before the computation of the nested solver
+        "afterComputation": [                                        # transfer/mapping of dofs that will be performed before the computation of the nested solver
           {                                                 
-            "fromConnectorSlot":              1,
-            "toConnectorSlots":               8,
+            "fromConnectorSlot":              8,
+            "toConnectorSlots":               15,
             "fromSlotConnectorArrayIndex":    0,                    # which fiber/compartment, this does not matter here because all compartment meshes have the same displacements
             "toSlotConnectorArrayIndex":      0,
             "mode":                             "callback",           # "copyLocal", "copyLocalIfPositive", "localSetIfAboveThreshold" or "communicate"
@@ -333,7 +333,7 @@ config = {
             #"valueToSet":                       20,                  # if mode is "localSetIfAboveThreshold", this is the value to set the target dof to, if the source dof is above thresholdValue.
           }
         ],
-        "afterComputation":  None,  
+        "beforeComputation":  None,  
             
                   
       # electro-mechanics solver

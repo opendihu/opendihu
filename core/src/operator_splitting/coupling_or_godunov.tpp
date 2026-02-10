@@ -138,7 +138,7 @@ void CouplingOrGodunov<TimeStepping1, TimeStepping2>::advanceTimeSpan(
       VLOG(1)
           << "  before transfer 2->1: timeStepping2_.getSlotConnectorData(): "
           << this->timeStepping2_.getSlotConnectorData();
-
+    LOG(DEBUG) << "  about to call transfer tuple (2a)";
     // transfer to timestepping1_
     SlotConnectorDataTransfer<typename TimeStepping2::SlotConnectorDataType,
                               typename TimeStepping1::SlotConnectorDataType>::

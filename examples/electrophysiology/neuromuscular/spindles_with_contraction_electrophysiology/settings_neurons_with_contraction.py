@@ -128,6 +128,7 @@ if rank_no == 0:
 # initialize all helper variables
 from helper import *
 
+print("muscle_spindle_node_nos", muscle_spindle_node_nos, "with length", len(muscle_spindle_node_nos), " and total number of nodes ", n_points_global)
 
 variables.n_subdomains_xy = variables.n_subdomains_x * variables.n_subdomains_y
 variables.n_fibers_total = variables.n_fibers_x * variables.n_fibers_y
@@ -239,7 +240,7 @@ config = {
     "durationLogKey":         "duration_total",
     "timeStepOutputInterval": 100,
     "connectedSlotsTerm1To2": {},          # connect motoneuron input
-    "connectedSlotsTerm2To1": {8:1},    # connect input for muscle spindles and golgi tendon organs
+    "connectedSlotsTerm2To1": {16:1},    # connect input for muscle spindles and golgi tendon organs
 
     # muscle spindles, golgi tendon organs and interneurons
     "Term1": {
@@ -316,7 +317,7 @@ config = {
         "meshName":                   "muscleSpindleMesh",            # the mesh on which the additional field variables will be defined
         "beforeComputation": [                                        # transfer/mapping of dofs that will be performed before the computation of the nested solver
           {                                                 
-            "fromConnectorSlot":              2,
+            "fromConnectorSlot":              1,
             "toConnectorSlots":               8,
             "fromSlotConnectorArrayIndex":    0,                    # which fiber/compartment, this does not matter here because all compartment meshes have the same displacements
             "toSlotConnectorArrayIndex":      0,

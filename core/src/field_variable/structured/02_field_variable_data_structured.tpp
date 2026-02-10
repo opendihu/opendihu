@@ -13,7 +13,9 @@ template <typename FunctionSpaceType, int nComponents>
 FieldVariableDataStructured<FunctionSpaceType,
                             nComponents>::FieldVariableDataStructured()
     : FieldVariableComponents<FunctionSpaceType,
-                              nComponents>::FieldVariableComponents() {}
+                              nComponents>::FieldVariableComponents() {
+                              LOG(DEBUG) << "FieldVariableDataStructured default constructor called.";
+                              }
 
 //! contructor as data copy with a different name (component names are the same)
 template <typename FunctionSpaceType, int nComponents>
@@ -23,6 +25,8 @@ FieldVariableDataStructured<FunctionSpaceType, nComponents>::
         bool reuseData)
     : FieldVariableComponents<FunctionSpaceType,
                               nComponents>::FieldVariableComponents() {
+                                     LOG(DEBUG) << "FieldVariableDataStructured non-default constructor called for name" << name << "with" << FunctionSpaceType::dim() << "D function space and " << nComponents << " components";
+
   // initialize everything from other field variable
   // this->componentNames_.resize(rhs.componentNames().size());
   std::copy(rhs.componentNames().begin(), rhs.componentNames().end(),

@@ -212,6 +212,8 @@ def callback_muscle_spindles_input(input_values, output_values, current_time, sl
   n_input_values = len(input_values)      # = n_muscle_spindles
   n_output_values = len(output_values[0]) # = n_muscle_spindles (per output slot if there are multiple)
   
+  f = open("out/output_spindles.csv", "a")
+  f.write(str(current_time))
   for i in range(n_input_values):
     stretch = input_values[i]
     
@@ -220,7 +222,13 @@ def callback_muscle_spindles_input(input_values, output_values, current_time, sl
       stretch = 1
       
     output_values[0][i] = abs(stretch-1) * 150
-  
+    f.write(" ")
+    f.write(str(stretch))
+    f.write(" ")
+    f.write(str(output_values[0][i]))
+    print("stretch at muscle spindle {}/{}: {}, output: {}".format(i, n_input_values, input_values[i], output_values[0][i]))
+  f.write("\n")
+  f.close()
   #print("stretch at muscle spindles: {}, output: {}".format(input_values, output_values))
   
 def callback_muscle_spindles_to_motoneurons(input_values, output_values, current_time, slot_nos, buffer):

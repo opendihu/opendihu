@@ -116,7 +116,7 @@ for z in np.linspace(0, 12, 9):
     # mesh3D_nodes.append([6.0-oxx,7.5-oxx,z])
     # mesh3D_nodes.append([7.5-ox,7.5-ox,z])
 
-print(mesh3D_nodes)
+# print(mesh3D_nodes)
 
 meshes = { # create 3D mechanics mesh
     "mesh3D": {

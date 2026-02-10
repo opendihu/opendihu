@@ -78,6 +78,7 @@ void SlotConnectorDataTransfer<
   offsetSlotNoData2 += 0;
 
   // do transfer with slots in second tuple part
+  LOG(DEBUG) << "about to call transfer tuple (1b)";
   SlotConnectorDataTransfer<SlotConnectorDataType2, SlotConnectorDataType3>::
       transfer(std::get<1>(*transferableSolutionData1),
                transferableSolutionData3,
