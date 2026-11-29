@@ -1,8 +1,11 @@
+user-variables.local.scons.py
 .sconsign.dblite
+.scons_node_count
 *.o
 *.a
 **/*.so
-*/.sconf_temp*
+**/.sconf_temp/
+**/.scr/
 **/*bp*
 config.log
 build_debug
@@ -17,7 +20,6 @@ out.py
 **/*.o.part
 **/*.kate-swp
 *python-test
-.*
 **/*.dvi
 **/*.fdb_latexmk
 **/*.out

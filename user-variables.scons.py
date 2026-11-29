@@ -21,18 +21,25 @@ CC = "g++"         # C++ compiler
 mpiCC = "mpic++"   # MPI C++ wrapper
 cmake="cmake"      # cmake command
 
-# PETSc, this also downloads and installs MUMPS (direct solver package) and its dependencies PT-Scotch, SCAlapack, ParMETIS, METIS
-PETSC_DOWNLOAD = True
-#PETSC_DIR = "/usr/lib/petsc/"
+# PETSc, True: download and build PETSc into dependencies/petsc, this also downloads and installs MUMPS (direct solver package)
+# and its dependencies PT-Scotch, SCAlapack, ParMETIS, METIS (takes a while).
+# False: use an existing PETSc given by PETSC_DIR. On Debian/Ubuntu install the system PETSc with `sudo apt install petsc-dev`,
+# it includes MUMPS and HYPRE. Without root rights, set PETSC_DOWNLOAD = True.
+PETSC_DOWNLOAD = False
+PETSC_DIR = "/usr/lib/petsc"
 
 HDF5_DOWNLOAD = True
 NLOHMANNJSON_DOWNLOAD = False
 
-# Python 3.9, note that this also builds the C-API which is usually not included in the normal python3 installation of your system, therefore it is recommended that you leave it at 'True'
-PYTHON_DOWNLOAD = True
+# Python 3.12, True: download and build python into dependencies/python (takes a while).
+# False: use the existing system python3 (or PYTHON_DIR/bin/python3 if PYTHON_DIR is set). This needs the
+# python C-API headers and shared library, e.g. `sudo apt install python3-dev` on Ubuntu.
+PYTHON_DOWNLOAD = False
 
 # Python packages - they are now all combined with the option PYTHONPACKAGES_DOWNLOAD
-PYTHONPACKAGES_DOWNLOAD = True
+# True: pip-install numpy, scipy, matplotlib, ... into the downloaded python (only works with PYTHON_DOWNLOAD = True).
+# False: use the packages of the existing python, install them yourself (at least numpy is required for the check).
+PYTHONPACKAGES_DOWNLOAD = False
 
 # Base64, encoding library for binary vtk (paraview) output files
 BASE64_DOWNLOAD = True
@@ -46,10 +53,8 @@ SEMT_DOWNLOAD = True
 # EasyLoggingPP, provides logging facilities
 EASYLOGGINGPP_DOWNLOAD = True
 
-# ADIOS2, adaptable I/O library, needed for interfacing MegaMol
-ADIOS_DOWNLOAD = True
-
 # MegaMol, visualization framework of VISUS, optional, needs ADIOS2
+ADIOS_DOWNLOAD = False # ADIOS2, adaptable I/O library, needed for interfacing MegaMol
 MEGAMOL_DOWNLOAD = False    # install MegaMol from official git repo, but needed is the private repo, ask Tobias Rau for access to use MegaMol with opendihu
 
 # Vc, vectorization types and C++ utility to produce vectorized code (but does not support AVX-512)
@@ -63,9 +68,14 @@ XBRAID_DOWNLOAD = True
 # OpenCOR, utility to view CellML models and to convert them from xml format to c code
 OPENCOR_DOWNLOAD = True
 
-# preCICE coupling library, set both to True in order to use precice
-LIBXML2_DOWNLOAD = True
-PRECICE_DOWNLOAD = True
+# preCICE coupling library
+# libxml2 is a dependency required by preCICE which can be installed using `sudo apt install libxml2-dev`. For historical reasons we provide the option to download from a tarball by setting LIBXML2_DOWNLOAD = True.  
+# preCICE is an optional dependency to run partitioned simulations, i.e., multiple OpenDiHu solvers or OpenDiHu solvers coupled to external software. 
+# You can install preCICE by setting PRECICE_DOWNLOAD = True. If you already have built preCICE in your system you can point to it to avoid having multiple installations of preCICE. In that case keep PRECICE_DOWNLOAD = False and set PRECICE_INC_DIR PRECICE_LIB_DIR
+LIBXML2_DOWNLOAD = False
+PRECICE_DOWNLOAD = False
+#PRECICE_INC_DIR = "/path/to/precice/include"
+#PRECICE_LIB_DIR = "/path/to/precice/build"
 
 # MPI
 # MPI is normally detected by running the mpicc command. If this is not available, you can provide the MPI_DIR manually.
@@ -171,5 +181,11 @@ if os.environ.get("PE_ENV") is not None:  # if on hazelhen
   #   module load cray-libsci
   #   module load cray-petsc  (or cray-petsc-64 for big data)
 
+# Optionally, you can create a "user-variables.local.scons.py" file in this directory and
+# use this for settings that are specific to your own machine, e.g. paths to own installations of preCICE.
+# That file is not tracked by git and overrides the values above.
+import os
+if os.path.isfile("user-variables.local.scons.py"):
+  exec(open("user-variables.local.scons.py").read())
 
 
