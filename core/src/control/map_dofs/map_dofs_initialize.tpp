@@ -303,7 +303,7 @@ void MapDofs<FunctionSpaceType, NestedSolverType>::parseMappingFromSettings(
       // connector slots
       int nOutputDofSlots = newDofsMapping.outputDofs.size();
       int nConnectorSlotNos = newDofsMapping.connectorSlotNosTo.size();
-      LOG(INFO)<< "nOutputDofSlots: " << nOutputDofSlots
+      LOG(INFO) << "nOutputDofSlots: " << nOutputDofSlots
                 << ", nConnectorSlotNos: " << nConnectorSlotNos;
       if (nOutputDofSlots != nConnectorSlotNos) {
         LOG(FATAL) << currentMappingSpecification

@@ -18,37 +18,29 @@ int main(int argc, char *argv[]) {
                                    BasisFunction::LagrangeOfOrder<1>>;
 
   // define overall structure of solvers
-    Control::Coupling<
+  Control::Coupling<
 
-                           // muscle spindles solver
-        TimeSteppingScheme::Heun<
-            CellmlAdapter<4, 9, HelperFunctionSpace>
-        >,
+      // muscle spindles solver
+      TimeSteppingScheme::Heun<CellmlAdapter<4, 9, HelperFunctionSpace>>,
 
-        // motoneuron with electro-mechanics
-        // Control::Coupling<
-        // mapping motor neuron signals + cortical input to actual inputs
-        Control::MapDofs<
-            HelperFunctionSpace,
+      // motoneuron with electro-mechanics
+      // Control::Coupling<
+      // mapping motor neuron signals + cortical input to actual inputs
+      Control::MapDofs<
+          HelperFunctionSpace,
 
-            // electro-mechanics solver
-            Control::Coupling<
-                // electrophysiology solver (mockup)
-                Control::MultipleInstances<
-                    PrescribedValues<FunctionSpace::FunctionSpace<
-                        Mesh::StructuredDeformableOfDimension<3>,
-                        BasisFunction::LagrangeOfOrder<1>
-                    >>
-                >,
-                // mechanics solver
-                MuscleContractionSolver<
-                    Mesh::CompositeOfDimension<3>
-                >
-            >
-        >
-        // >  
-    >
-  problem(settings);
+          // electro-mechanics solver
+          Control::Coupling<
+              // electrophysiology solver (mockup)
+              Control::MultipleInstances<
+                  PrescribedValues<FunctionSpace::FunctionSpace<
+                      Mesh::StructuredDeformableOfDimension<3>,
+                      BasisFunction::LagrangeOfOrder<1>>>>,
+              // mechanics solver
+              MuscleContractionSolver<Mesh::CompositeOfDimension<3>>>>
+      // >
+      >
+      problem(settings);
 
   // run problem
   problem.run();

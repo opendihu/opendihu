@@ -52,44 +52,44 @@ int main(int argc, char *argv[]) {
   // initialize everything, handle arguments and parse settings from input file
   DihuContext settings(argc, argv);
 
-    using HelperFunctionSpace =
+  using HelperFunctionSpace =
       FunctionSpace::FunctionSpace<Mesh::StructuredRegularFixedOfDimension<1>,
                                    BasisFunction::LagrangeOfOrder<1>>;
 
   // define problem
 
   Control::Coupling< // Couple fibers (FastMonodomain) with solid mechanics
-                        // (MuscleContraction)
-    TimeSteppingScheme::Heun<
-    CellmlAdapter<4, 9, HelperFunctionSpace>>,
-    Control::Coupling<
-        FastMonodomainSolver<Control::MultipleInstances< // subdomains in xy-plane
-        OperatorSplitting::Strang<
-                Control::MultipleInstances< // fiber reaction term
-                    TimeSteppingScheme::Heun<CellmlAdapter<
-                        9, 19, // nStates, nAlgebraics
-                        FunctionSpace::FunctionSpace<
-                            Mesh::StructuredDeformableOfDimension<1>,
-                            BasisFunction::LagrangeOfOrder<1>>>>>,
-                Control::MultipleInstances<            // fiber diffusion
-                    TimeSteppingScheme::ImplicitEuler< // note that implicit euler
-                                                        // gives lower error in
-                                                        // this case than crank
-                                                        // nicolson
-                        SpatialDiscretization::FiniteElementMethod<
-                            Mesh::StructuredDeformableOfDimension<1>,
-                            BasisFunction::LagrangeOfOrder<1>,
-                            Quadrature::Gauss<2>,
-                            Equation::Dynamic::IsotropicDiffusion>>>>>>,
-        MuscleContractionSolver< // 3D solid mechanics equation
-            Mesh::StructuredDeformableOfDimension<3>,
-            Equation::SolidMechanics::
-                TransverselyIsotropicMooneyRivlinIncompressibleActive3D>>>
-    
-    problem(settings);
+                     // (MuscleContraction)
+      TimeSteppingScheme::Heun<CellmlAdapter<4, 9, HelperFunctionSpace>>,
+      Control::Coupling<
+          FastMonodomainSolver<Control::MultipleInstances< // subdomains in
+                                                           // xy-plane
+              OperatorSplitting::Strang<
+                  Control::MultipleInstances< // fiber reaction term
+                      TimeSteppingScheme::Heun<CellmlAdapter<
+                          9, 19, // nStates, nAlgebraics
+                          FunctionSpace::FunctionSpace<
+                              Mesh::StructuredDeformableOfDimension<1>,
+                              BasisFunction::LagrangeOfOrder<1>>>>>,
+                  Control::MultipleInstances<            // fiber diffusion
+                      TimeSteppingScheme::ImplicitEuler< // note that implicit
+                                                         // euler gives lower
+                                                         // error in this case
+                                                         // than crank nicolson
+                          SpatialDiscretization::FiniteElementMethod<
+                              Mesh::StructuredDeformableOfDimension<1>,
+                              BasisFunction::LagrangeOfOrder<1>,
+                              Quadrature::Gauss<2>,
+                              Equation::Dynamic::IsotropicDiffusion>>>>>>,
+          MuscleContractionSolver< // 3D solid mechanics equation
+              Mesh::StructuredDeformableOfDimension<3>,
+              Equation::SolidMechanics::
+                  TransverselyIsotropicMooneyRivlinIncompressibleActive3D>>>
 
-    // run problem
-    problem.run();
+      problem(settings);
 
-    return EXIT_SUCCESS;
+  // run problem
+  problem.run();
+
+  return EXIT_SUCCESS;
 }
