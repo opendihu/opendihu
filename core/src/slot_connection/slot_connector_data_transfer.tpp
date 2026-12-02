@@ -282,6 +282,7 @@ void SlotConnectorDataTransfer<
                 ->geometryField());
 
     // perform the mapping
+    LOG(DEBUG) << "prepare mapping geometry field";
     DihuContext::mappingBetweenMeshesManager()
         ->template prepareMapping<FieldVariableSource, FieldVariableTarget>(
             geometryFieldSource, geometryFieldTarget, -1);

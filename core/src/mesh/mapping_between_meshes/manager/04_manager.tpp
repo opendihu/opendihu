@@ -590,6 +590,8 @@ void Manager::prepareMapping(
   if (mapLowToHigh) {
     prepareMappingLowToHigh(fieldVariableTarget, componentNoTarget);
   } else if (mapHighToLow) {
+    LOG(DEBUG)
+        << "prepareMapping: mapping from high to low dimension, no action";
     // zero entries in component of target field variable
     zeroTargetFieldVariable(fieldVariableTarget, componentNoTarget);
   }

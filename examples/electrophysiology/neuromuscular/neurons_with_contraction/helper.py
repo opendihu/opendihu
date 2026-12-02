@@ -1130,6 +1130,8 @@ for j in range(n_points_global_y):
 
 # determine positions of muscle spindles
 muscle_spindle_node_nos = []
+f = open("out/spindles_nofs.csv", "a")
+
 for muscle_spindle_no in range(variables.n_muscle_spindles):
   i = random.randrange(0,n_points_global_x)
   j = random.randrange(0,n_points_global_y)
@@ -1137,7 +1139,7 @@ for muscle_spindle_no in range(variables.n_muscle_spindles):
   
   dof_no_global = k*n_points_global_x*n_points_global_y + j*n_points_global_x + i
   muscle_spindle_node_nos.append(dof_no_global)
-
+  f.write(str(dof_no_global) + "\n")
 # determine positions of golgi tendon organs
 golgi_tendon_organ_node_nos = []
 for golgi_tendon_organ_no in range(variables.n_golgi_tendon_organs):

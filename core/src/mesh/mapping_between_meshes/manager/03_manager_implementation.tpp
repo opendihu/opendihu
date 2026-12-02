@@ -69,6 +69,8 @@ void ManagerImplementation::zeroTargetFieldVariable(
     int componentNoTarget) {
   // zero the entries of the component that will be set
   if (componentNoTarget == -1) {
+    LOG(DEBUG) << "zero all components of field variable "
+               << fieldVariableTarget->name();
     fieldVariableTarget->zeroEntries();
   } else {
     int nDofsLocalWithoutGhosts =

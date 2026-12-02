@@ -15,7 +15,7 @@ dt_3D = 1e-1            # time step of 3D mechanics
 dt_splitting = 2e-3     # time step of strang splitting
 dt_1D = 2e-3            # time step of 1D fiber diffusion
 dt_0D = 1e-3            # time step of 0D cellml problem
-end_time = 0.0         # end time of the simulation 
+end_time = 10.0         # end time of the simulation 
 output_interval = dt_3D # time interval between outputs
 
 # Material parameters
@@ -39,8 +39,8 @@ zmin = -6.6
 zmax = 7.1
 
 mesh3D_nodes = ellipsoid_mesh_generation.mesh_nodes(el_x*2,el_y*2, el_z*2, c, a, zmin, zmax)
-print(mesh3D_nodes)
-print(f"number of nodes in 3d mesh is {len(mesh3D_nodes)}")
+# print(mesh3D_nodes)
+# print(f"number of nodes in 3d mesh is {len(mesh3D_nodes)}")
 
 meshes = { # create 3D mechanics mesh
     "mesh3D": {

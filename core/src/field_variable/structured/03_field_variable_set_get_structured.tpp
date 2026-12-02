@@ -864,6 +864,12 @@ void FieldVariableSetGetStructured<FunctionSpaceType, nComponents>::
 template <typename FunctionSpaceType, int nComponents>
 void FieldVariableSetGetStructured<FunctionSpaceType,
                                    nComponents>::zeroEntries() {
+  LOG(DEBUG) << "before FieldVariableSetGetStructured::assert called.";
+  LOG(DEBUG) << "this->values_ = " << this->values_
+             << ", this->name_= " << this->name_;
+  LOG(DEBUG) << "after printing";
+
+  // std::abort();
   assert(this->values_);
   this->values_->zeroEntries();
 }

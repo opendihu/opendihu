@@ -139,83 +139,6 @@ def handle_result(n_instances, time_step_no, current_time, states, algebraics, n
   Vm = states[name_information["stateNames"].index("membrane/V")]
   print("Vm: {}".format(Vm))
     
-
-if False:
-  # settings for the multidomain solver
-  multidomain_solver = {
-    "timeStepWidth":                    variables.dt_multidomain,             # time step width of the subcellular problem
-    "endTime":                          variables.end_time,                   # end time, this is not relevant because it will be overridden by the splitting scheme
-    "timeStepOutputInterval":           1,                                  # how often the output timestep should be printed
-    "durationLogKey":                   "duration_multidomain",               # key for duration in log.csv file
-    
-    # material parameters for the compartments
-    "nCompartments":                    variables.n_compartments,             # number of compartments
-    "compartmentRelativeFactors":       variables.relative_factors.tolist(),  # list of lists of the factors for every dof, because "inputIsGlobal": True, this contains the global dofs
-    "inputIsGlobal":                    True,                                 # if values and dofs correspond to the global numbering
-    "am":                               [variables.get_am(mu_no) for mu_no in range(variables.n_compartments)],   # Am parameter for every motor unit (ration of surface to volume of fibers)
-    "cm":                               [variables.get_cm(mu_no) for mu_no in range(variables.n_compartments)],   # Cm parameter for every motor unit (capacitance of the cellular membrane)
-    
-    # solver options
-    "solverName":                       "multidomainLinearSolver",            # reference to the solver used for the global linear system of the multidomain eq.
-    "theta":                            variables.theta,                      # weighting factor of implicit term in Crank-Nicolson scheme, 0.5 gives the classic, 2nd-order Crank-Nicolson scheme, 1.0 gives implicit euler
-    "useLumpedMassMatrix":              variables.use_lumped_mass_matrix,     # which formulation to use, the formulation with lumped mass matrix (True) is more stable but approximative, the other formulation (False) is exact but needs more iterations
-    "useSymmetricPreconditionerMatrix": variables.use_symmetric_preconditioner_matrix,    # if the diagonal blocks of the system matrix should be used as preconditioner matrix
-    "initialGuessNonzero":              variables.initial_guess_nonzero,      # if the initial guess for the 3D system should be set as the solution of the previous timestep, this only makes sense for iterative solvers
-    "enableFatComputation":             True,                                 # disabling the computation of the fat layer is only for debugging and speeds up computation. If set to False, the respective matrix is set to the identity
-    "showLinearSolverOutput":           variables.show_linear_solver_output,  # if convergence information of the linear solver in every timestep should be printed, this is a lot of output for fast computations
-    "updateSystemMatrixEveryTimestep":  False,                                 # if this multidomain solver will update the system matrix in every first timestep, us this only if the geometry changed, e.g. by contraction
-    
-    "PotentialFlow": {
-      "FiniteElementMethod" : {  
-        "meshName":                     "3Dmesh",
-        "solverName":                   "potentialFlowSolver",
-        "prefactor":                    1.0,
-        "dirichletBoundaryConditions":  variables.potential_flow_dirichlet_bc,
-        "dirichletOutputFilename":      None,                                 # filename for a vtp file that contains the Dirichlet boundary condition nodes and their values, set to None to disable
-        "neumannBoundaryConditions":    [],
-        "inputMeshIsGlobal":            True,
-      },
-    },
-    "Activation": {
-      "FiniteElementMethod" : {  
-        "meshName":                     "3Dmesh",
-        "solverName":                   "multidomainLinearSolver",
-        "prefactor":                    1.0,
-        "inputMeshIsGlobal":            True,
-        "dirichletBoundaryConditions":  {},
-        "dirichletOutputFilename":      None,                                 # filename for a vtp file that contains the Dirichlet boundary condition nodes and their values, set to None to disable
-        "neumannBoundaryConditions":    [],
-        "diffusionTensor": [[      # sigma_i           # fiber direction is (1,0,0)
-          8.93, 0, 0,
-          0, 0.0, 0,
-          0, 0, 0.0
-        ]], 
-        "extracellularDiffusionTensor": [[      # sigma_e
-          6.7, 0, 0,
-          0, 6.7, 0,
-          0, 0, 6.7,
-        ]],
-      },
-    },
-    "Fat": {
-      "FiniteElementMethod" : {  
-        "meshName":                     "3DFatMesh",
-        "solverName":                   "multidomainLinearSolver",
-        "prefactor":                    0.4,
-        "inputMeshIsGlobal":            True,
-        "dirichletBoundaryConditions":  {},
-        "dirichletOutputFilename":      None,                                 # filename for a vtp file that contains the Dirichlet boundary condition nodes and their values, set to None to disable
-        "neumannBoundaryConditions":    [],
-      },
-    },
-    
-    "OutputWriter" : [
-      {"format": "Paraview", "outputInterval": (int)(1./variables.dt_multidomain*variables.output_timestep_multidomain), "filename": "out/"+variables.scenario_name+"/multidomain", "binary": True, "fixedFormat": False, "combineFiles": True, "fileNumbering": "incremental"},
-      #{"format": "ExFile", "filename": "out/fiber_"+str(i), "outputInterval": 1./dt_1D*output_timestep, "sphereSize": "0.02*0.02*0.02", "fileNumbering": "incremental"},
-      #{"format": "PythonFile", "filename": "out/fiber_"+str(i), "outputInterval": int(1./dt_1D*output_timestep), "binary":True, "onlyNodalValues":True, "fileNumbering": "incremental"},
-    ]
-  }
-
 # add neuron meshes
 variables.meshes.update(
 {
@@ -273,11 +196,6 @@ config = {
   "MappingsBetweenMeshes": {
     "3Dmesh": [
        {"name": "3Dmesh_elasticity_quadratic",                                 "xiTolerance": 1.5, "enableWarnings": True, "compositeUseOnlyInitializedMappings": True, "fixUnmappedDofs": True},
-       {"name": "3Dmesh_elasticity_quadratic+3DFatMesh_elasticity_quadratic",  "xiTolerance": 1.5, "enableWarnings": False, "compositeUseOnlyInitializedMappings": True, "fixUnmappedDofs": True},    # mapping uses mappings of submeshes (i.e. 3Dmesh_elasticity_quadratic->3Dmesh)
-    ],
-    "3DFatMesh":  [
-       {"name": "3DFatMesh_elasticity_quadratic",                              "xiTolerance": 1.5, "enableWarnings": True, "compositeUseOnlyInitializedMappings": True, "fixUnmappedDofs": True},
-       {"name": "3Dmesh_elasticity_quadratic+3DFatMesh_elasticity_quadratic",  "xiTolerance": 1.5, "enableWarnings": False, "compositeUseOnlyInitializedMappings": True, "fixUnmappedDofs": True},    # mapping uses mappings of submeshes (i.e. 3Dmesh_elasticity_quadratic->3Dmesh)
     ]
   },
   "Solvers": {
@@ -812,7 +730,7 @@ config = {
                       "OutputWriter" : [
                         {"format": "Paraview", "outputInterval": int(1./variables.dt_elasticity*variables.output_timestep_elasticity), "filename": "out/mechanics_3D", "binary": True, "fixedFormat": False, "onlyNodalValues":True, "combineFiles": True, "fileNumbering": "incremental"},
                       ],
-                      "mapGeometryToMeshes":          ["3Dmesh","3DFatMesh"],    # the mesh names of the meshes that will get the geometry transferred
+                      "mapGeometryToMeshes":          ["3Dmesh"],    # the mesh names of the meshes that will get the geometry transferred
                       "dynamic":                      True,                      # if the dynamic solid mechanics solver should be used, else it computes the quasi-static problem
                       
                       # the actual solid mechanics solver, this is either "DynamicHyperelasticitySolver" or "HyperelasticitySolver", depending on the value of "dynamic"
@@ -833,7 +751,7 @@ config = {
                         
                         # mesh
                         "inputMeshIsGlobal":          True,                     # the mesh is given locally
-                        "meshName":                   ["3Dmesh_elasticity_quadratic", "3DFatMesh_elasticity_quadratic"],       # name of the 3D mesh, it is defined under "Meshes" at the beginning of this config
+                        "meshName":                   ["3Dmesh_elasticity_quadratic"],       # name of the 3D mesh, it is defined under "Meshes" at the beginning of this config
                         "fiberMeshNames":             [],                       # fiber meshes that will be used to determine the fiber direction, there are no fibers in multidomain, so this is empty
                         "fiberDirection":             [0,0,1],                  # if fiberMeshNames is empty, directly set the constant fiber direction, in element coordinate system
                   
